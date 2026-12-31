@@ -816,6 +816,43 @@ test('normal mode does not turn unrelated prompts into web searches', async () =
   assert.equal(weatherCalls, 1);
 });
 
+test('Smart mode is the default unless Normal mode was explicitly saved', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf("      const savedReplyMode = localStorage.getItem('chatbot-reply-mode');");
+  const end = html.indexOf('\n      showWelcomeMessage();', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+
+  const initializeReplyMode = new Function(
+    'localStorage',
+    'replyModeToggle',
+    'replyModeLabel',
+    `${html.slice(start, end)}\nreturn apiModeEnabled;`
+  );
+  const initialize = (savedMode) => {
+    const replyModeToggle = { checked: false };
+    const replyModeLabel = { textContent: '' };
+    const apiModeEnabled = initializeReplyMode(
+      { getItem: () => savedMode },
+      replyModeToggle,
+      replyModeLabel
+    );
+    return { apiModeEnabled, replyModeToggle, replyModeLabel };
+  };
+
+  for (const savedMode of [null, 'api']) {
+    const { apiModeEnabled, replyModeToggle, replyModeLabel } = initialize(savedMode);
+    assert.equal(apiModeEnabled, true);
+    assert.equal(replyModeToggle.checked, true);
+    assert.equal(replyModeLabel.textContent, 'Smart mode');
+  }
+
+  const { apiModeEnabled, replyModeToggle, replyModeLabel } = initialize('browser');
+  assert.equal(apiModeEnabled, false);
+  assert.equal(replyModeToggle.checked, false);
+  assert.equal(replyModeLabel.textContent, 'Normal mode');
+});
+
 test('single-file HTML projects use preview validation instead of a redundant model review', async () => {
   const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
   const start = html.indexOf('      function shouldSkipStaticAgentReview(');

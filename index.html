@@ -11665,8 +11665,8 @@
           updateOpenRouterKeyStatus();
           if (openRouterApiKey) openRouterApiKey.value = '';
           updateOpenRouterKeyStatus();
-          if (replyModeToggle) replyModeToggle.checked = false;
-          if (replyModeLabel) replyModeLabel.textContent = 'Normal mode';
+          if (replyModeToggle) replyModeToggle.checked = true;
+          if (replyModeLabel) replyModeLabel.textContent = 'Smart mode';
           stopLightMusic();
           speechRequestId += 1;
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -11715,7 +11715,7 @@
       setSidebarCollapsed(localStorage.getItem('chatbot-sidebar-collapsed') === 'true');
 
       const savedReplyMode = localStorage.getItem('chatbot-reply-mode');
-      const apiModeEnabled = savedReplyMode === 'api';
+      const apiModeEnabled = savedReplyMode !== 'browser';
       if (replyModeToggle) replyModeToggle.checked = apiModeEnabled;
       if (replyModeLabel) replyModeLabel.textContent = apiModeEnabled ? 'Smart mode' : 'Normal mode';
       showWelcomeMessage();

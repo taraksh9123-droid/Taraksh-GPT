@@ -4,7 +4,7 @@ Taraksh GPT is a browser-based AI assistant for chat, app building, coding, web 
 
 ## Features
 
-- **Chat:** Normal mode provides instant browser-side helpers and Worker-proxied web search; Smart mode streams Groq replies through the Worker and limits prior chat context to the latest 10 messages and 12,000 characters to reduce request latency.
+- **Chat:** Smart mode is enabled by default, streams Groq replies through the Worker, and limits prior chat context to the latest 10 messages and 12,000 characters to reduce request latency. Normal mode provides instant browser-side helpers and Worker-proxied web search.
 - **AI Studio:** Uses its own Worker route and provider settings to build apps with a plan/build/debug/run workflow, preview generated HTML in a sandbox, inspect generated source and activity, and export a project ZIP.
 - **AI Studio providers:** Use the built-in hosted provider without signing in (10 requests per IP address per UTC day for guests or 10 per signed-in account, with a per-request token limit capped at 8,192), or choose OpenRouter, Gemini, or Groq and provide your own key.
 - **Code tools:** Check or work with code files, and browse/download VSIX packages from Open VSX. Extensions cannot be installed or executed in the browser app.
@@ -57,7 +57,7 @@ Built-in AI requests pass through the Worker; BYOK requests go directly from the
 
 ## Run locally
 
-Open `index.html` in a browser to explore the interface, Normal mode, and guest history. Features that call hosted services require a deployed Worker and a valid site origin. Browser origin rules mean opening the file directly is not a substitute for testing the hosted app.
+Open `index.html` in a browser to explore the interface, Smart mode, and guest history. Features that call hosted services require a deployed Worker and a valid site origin. Browser origin rules mean opening the file directly is not a substitute for testing the hosted app.
 
 Create `config.js` from `config.example.js` if it is not already present:
 
