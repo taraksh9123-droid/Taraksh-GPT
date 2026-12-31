@@ -5727,6 +5727,116 @@
         background: color-mix(in srgb, var(--primary) 8%, var(--panel));
       }
 
+      .pit-stop-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px 20px;
+        width: 100%;
+        padding: 18px 20px;
+        border: 1px solid color-mix(in srgb, var(--tertiary) 35%, var(--border));
+        border-radius: 18px;
+        background:
+          radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--tertiary) 13%, transparent), transparent 58%),
+          var(--panel);
+      }
+
+      .pit-stop-copy {
+        display: grid;
+        gap: 5px;
+      }
+
+      .pit-stop-kicker {
+        color: var(--tertiary);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .pit-stop-copy strong {
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .pit-stop-copy p,
+      .pit-stop-status {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+
+      .pit-stop-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .pit-stop-actions button {
+        min-height: 38px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--panel-soft);
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .pit-stop-actions button:hover,
+      .pit-stop-actions button:focus-visible {
+        border-color: var(--tertiary);
+        outline: none;
+      }
+
+      .pit-stop-actions .pit-stop-challenge {
+        border-color: transparent;
+        background: var(--tertiary);
+        color: #180d16;
+      }
+
+      .pit-stop-model-panel {
+        grid-column: 1 / -1;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--bg) 75%, transparent);
+      }
+
+      .pit-stop-model-panel[hidden] {
+        display: none;
+      }
+
+      .pit-stop-model {
+        display: block;
+        width: 100%;
+        height: clamp(190px, 32vw, 280px);
+        --poster-color: transparent;
+      }
+
+      .pit-stop-status {
+        padding: 0 14px 12px;
+      }
+
+      .pit-stop-status a {
+        color: var(--secondary);
+      }
+
+      @container (max-width: 560px) {
+        .pit-stop-card {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 16px;
+        }
+
+        .pit-stop-actions {
+          justify-content: flex-start;
+        }
+      }
+
       @container (max-width: 560px) {
         .empty-chat-state::before {
           font-size: clamp(1.55rem, 5cqi, 2rem);
@@ -8783,8 +8893,112 @@
           });
           grid.appendChild(button);
         });
+
+        const pitStop = document.createElement('section');
+        pitStop.className = 'pit-stop-card';
+        pitStop.setAttribute('aria-label', 'F1 pit-stop break');
+
+        const pitStopCopy = document.createElement('div');
+        pitStopCopy.className = 'pit-stop-copy';
+        const pitStopKicker = document.createElement('span');
+        pitStopKicker.className = 'pit-stop-kicker';
+        pitStopKicker.textContent = 'Tiny race break';
+        const pitStopTitle = document.createElement('strong');
+        pitStopTitle.textContent = 'Fancy a pit stop?';
+        const pitStopDescription = document.createElement('p');
+        pitStopDescription.textContent = 'Take the car for a spin, then try a quick race-strategy puzzle.';
+        pitStopCopy.append(pitStopKicker, pitStopTitle, pitStopDescription);
+
+        const pitStopActions = document.createElement('div');
+        pitStopActions.className = 'pit-stop-actions';
+        const carButton = document.createElement('button');
+        carButton.type = 'button';
+        carButton.textContent = 'Meet the car';
+        carButton.setAttribute('aria-expanded', 'false');
+        const challengeButton = document.createElement('button');
+        challengeButton.className = 'pit-stop-challenge';
+        challengeButton.type = 'button';
+        challengeButton.textContent = 'Challenge me';
+        pitStopActions.append(carButton, challengeButton);
+
+        const modelPanel = document.createElement('div');
+        modelPanel.className = 'pit-stop-model-panel';
+        modelPanel.hidden = true;
+        const modelViewer = document.createElement('model-viewer');
+        modelViewer.className = 'pit-stop-model';
+        modelViewer.setAttribute('alt', 'A low-poly open-wheel F1 car. Drag to rotate and inspect it.');
+        modelViewer.setAttribute('camera-controls', '');
+        modelViewer.setAttribute('loading', 'lazy');
+        const viewerStatus = document.createElement('p');
+        viewerStatus.className = 'pit-stop-status';
+        viewerStatus.setAttribute('role', 'status');
+        viewerStatus.setAttribute('aria-live', 'polite');
+        modelViewer.addEventListener('load', () => {
+          viewerStatus.textContent = 'Drag the car to take a closer look.';
+        }, { once: true });
+        modelViewer.addEventListener('error', () => {
+          viewerStatus.textContent = 'The 3D car could not load. Try the hosted app or check your connection.';
+        }, { once: true });
+        modelPanel.append(modelViewer, viewerStatus);
+
+        carButton.addEventListener('click', async () => {
+          const isOpen = carButton.getAttribute('aria-expanded') === 'true';
+          if (isOpen) {
+            modelPanel.hidden = true;
+            carButton.setAttribute('aria-expanded', 'false');
+            carButton.textContent = 'Meet the car';
+            return;
+          }
+
+          carButton.disabled = true;
+          modelPanel.hidden = false;
+          viewerStatus.textContent = 'Opening the garage...';
+          try {
+            await loadModelViewer();
+            modelViewer.setAttribute('src', './formal_1_low_poly.glb');
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              modelViewer.setAttribute('auto-rotate', '');
+            }
+            carButton.setAttribute('aria-expanded', 'true');
+            carButton.textContent = 'Park the car';
+          } catch (error) {
+            viewerStatus.textContent = `The 3D viewer could not load: ${error.message || String(error)}`;
+          } finally {
+            carButton.disabled = false;
+          }
+        });
+
+        challengeButton.addEventListener('click', () => {
+          messageInput.value = 'Give me a fun F1 race-strategy puzzle with a pit-stop choice. Let me answer before you reveal the best strategy.';
+          chatForm.requestSubmit();
+        });
+
+        pitStop.append(pitStopCopy, pitStopActions, modelPanel);
         welcome.appendChild(grid);
+        welcome.appendChild(pitStop);
         chatMessages.appendChild(welcome);
+      }
+
+      const MODEL_VIEWER_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+      let modelViewerLoadPromise = null;
+
+      function loadModelViewer() {
+        if (customElements.get('model-viewer')) return Promise.resolve();
+        if (!modelViewerLoadPromise) {
+          modelViewerLoadPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = MODEL_VIEWER_MODULE_URL;
+            script.addEventListener('load', resolve, { once: true });
+            script.addEventListener('error', () => {
+              script.remove();
+              modelViewerLoadPromise = null;
+              reject(new Error('Check your connection and try again.'));
+            }, { once: true });
+            document.head.appendChild(script);
+          }).then(() => customElements.whenDefined('model-viewer'));
+        }
+        return modelViewerLoadPromise;
       }
 
       async function deleteCurrentConversation(id) {

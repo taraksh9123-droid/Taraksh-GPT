@@ -9,6 +9,7 @@ Taraksh GPT is a browser-based AI assistant for chat, app building, coding, web 
 - **AI Studio providers:** Use the built-in hosted provider without signing in (10 requests per IP address per UTC day for guests or 10 per signed-in account, with a per-request token limit capped at 8,192), or choose OpenRouter, Gemini, or Groq and provide your own key.
 - **Code tools:** Check or work with code files, and browse/download VSIX packages from Open VSX. Extensions cannot be installed or executed in the browser app.
 - **Chat tools:** Web search, weather, image understanding, image generation, voice input, speech playback, and calculator.
+- **F1 pit lane:** From the empty-chat screen, choose **Meet the car** to load the low-poly model on demand and drag to rotate it, or choose **Challenge me** to ask for an AI-generated race-strategy puzzle.
 - **History:** Guest chats stay in browser storage. Clerk users can sync chats through Cloudflare D1. Chats can be exported as text, Markdown, or a print-ready PDF.
 - **Customization:** Light/dark themes, text style, accent color, and message size.
 
@@ -28,6 +29,7 @@ Taraksh GPT is a browser-based AI assistant for chat, app building, coding, web 
 | `config.example.js` | Safe template for public frontend configuration |
 | `wrangler.toml` | Worker name, D1 binding, Workers AI binding, and compatibility date |
 | `schema.sql` | D1 user, chat, memory, and AI Studio quota tables and indexes |
+| `formal_1_low_poly.glb` | Low-poly F1 car for the optional pit-stop model viewer |
 | `privacy.html`, `terms.html` | Privacy policy and terms |
 | `favicon.svg`, `favicon.png` | Site icons |
 | `screenshots/` | Desktop and mobile screenshots |

@@ -816,6 +816,77 @@ test('normal mode does not turn unrelated prompts into web searches', async () =
   assert.equal(weatherCalls, 1);
 });
 
+test('F1 pit-stop welcome spins up the car on demand and submits a strategy puzzle', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('      function showWelcomeMessage()');
+  const end = html.indexOf('\n      const MODEL_VIEWER_MODULE_URL', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+
+  class Element {
+    constructor(tagName) {
+      this.tagName = tagName;
+      this.children = [];
+      this.attributes = {};
+      this.listeners = {};
+      this.hidden = false;
+    }
+
+    append(...elements) { this.children.push(...elements); }
+    appendChild(element) { this.children.push(element); }
+    addEventListener(name, callback) { this.listeners[name] = callback; }
+    getAttribute(name) { return this.attributes[name] || null; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+  }
+
+  const chatMessages = {
+    innerHTML: '',
+    appendChild(element) { this.welcome = element; }
+  };
+  const messageInput = { value: '' };
+  let submitCount = 0;
+  let viewerLoadCount = 0;
+  const showWelcomeMessage = new Function(
+    'chatMessages',
+    'document',
+    'messageInput',
+    'chatForm',
+    'loadModelViewer',
+    'window',
+    `${html.slice(start, end)}\nreturn showWelcomeMessage;`
+  )(
+    chatMessages,
+    { createElement: (tagName) => new Element(tagName) },
+    messageInput,
+    { requestSubmit() { submitCount += 1; } },
+    async () => { viewerLoadCount += 1; },
+    { matchMedia: () => ({ matches: false }) }
+  );
+
+  showWelcomeMessage();
+  const pitStop = chatMessages.welcome.children[1];
+  const [, actions, modelPanel] = pitStop.children;
+  const [carButton, challengeButton] = actions.children;
+  const modelViewer = modelPanel.children[0];
+  assert.equal(modelPanel.hidden, true);
+  assert.equal(viewerLoadCount, 0);
+
+  await carButton.listeners.click();
+  assert.equal(viewerLoadCount, 1);
+  assert.equal(modelViewer.attributes.src, './formal_1_low_poly.glb');
+  assert.equal(modelViewer.attributes['auto-rotate'], '');
+  assert.equal(modelPanel.hidden, false);
+  assert.equal(carButton.getAttribute('aria-expanded'), 'true');
+
+  challengeButton.listeners.click();
+  assert.match(messageInput.value, /F1 race-strategy puzzle/);
+  assert.equal(submitCount, 1);
+
+  await carButton.listeners.click();
+  assert.equal(modelPanel.hidden, true);
+  assert.equal(carButton.getAttribute('aria-expanded'), 'false');
+});
+
 test('Smart mode is the default unless Normal mode was explicitly saved', async () => {
   const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
   const start = html.indexOf("      const savedReplyMode = localStorage.getItem('chatbot-reply-mode');");
